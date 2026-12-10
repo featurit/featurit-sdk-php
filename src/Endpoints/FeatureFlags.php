@@ -26,6 +26,20 @@ class FeatureFlags
     {
         $featuritUserContext = $this->featurit->getUserContext();
 
+        $featureFlagArrayResponse = $this->loadDefinitions();
+        $featureFlags = (new FeatureFlagsHydrator())->hydrate($featureFlagArrayResponse);
+
+        return $this->featurit->getFeatureSegmentationService()->execute(
+            $featureFlags,
+            $featuritUserContext
+        );
+    }
+
+    /**
+     * @throws InvalidApiKeyException
+     */
+    protected function loadDefinitions(): array
+    {
         $cacheKey = "feature_flags_{$this->featurit->getApiKey()}";
         $backupCacheKey = "backup_$cacheKey";
 
@@ -33,12 +47,7 @@ class FeatureFlags
             if ($this->featurit->getCache()->has($cacheKey)) {
                 $featureFlagArrayResponse = $this->featurit->getCache()->get($cacheKey);
 
-                $featureFlags = (new FeatureFlagsHydrator())->hydrate($featureFlagArrayResponse);
-
-                return $this->featurit->getFeatureSegmentationService()->execute(
-                    $featureFlags,
-                    $featuritUserContext
-                );
+                return $featureFlagArrayResponse;
             }
 
             $featureFlagsApiResponse = $this->featurit->getHttpClient()
@@ -56,12 +65,7 @@ class FeatureFlags
             $this->featurit->getCache()->set($cacheKey, $featureFlagArrayResponse, $ttlSeconds);
             $this->featurit->getBackupCache()->set($backupCacheKey, $featureFlagArrayResponse);
 
-            $featureFlags = (new FeatureFlagsHydrator())->hydrate($featureFlagArrayResponse);
-
-            return $this->featurit->getFeatureSegmentationService()->execute(
-                $featureFlags,
-                $featuritUserContext
-            );
+            return $featureFlagArrayResponse;
 
         } catch (\Http\Client\Exception|UnknownServerException $exception) {
 
@@ -71,12 +75,7 @@ class FeatureFlags
                 }
 
                 $featureFlagArrayResponse = $this->featurit->getBackupCache()->get($backupCacheKey);
-                $featureFlags = (new FeatureFlagsHydrator())->hydrate($featureFlagArrayResponse);
-
-                return $this->featurit->getFeatureSegmentationService()->execute(
-                    $featureFlags,
-                    $featuritUserContext
-                );
+                return $featureFlagArrayResponse;
             } catch (InvalidArgumentException $exception) {
 
                 // This should never happen as we control the cache key name.
