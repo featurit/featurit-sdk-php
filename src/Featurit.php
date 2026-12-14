@@ -24,6 +24,7 @@ class Featurit
 {
     private string $tenantIdentifier;
     private string $apiKey;
+    private ?string $apiUrl;
 
     private bool $isAnalyticsEnabled;
     private bool $isEventTrackingEnabled;
@@ -52,10 +53,12 @@ class Featurit
         bool                        $enableAnalytics = false,
         int                         $sendAnalyticsIntervalMinutes = FeaturitBuilder::DEFAULT_SEND_ANALYTICS_INTERVAL_MINUTES,
         bool                        $enableEventTracking = false,
+        ?string                     $apiUrl = null,
     )
     {
         $this->tenantIdentifier = $tenantIdentifier;
         $this->apiKey = $apiKey;
+        $this->apiUrl = self::normalizeApiUrl($apiUrl);
 
         $this->localCacheFactory = new LocalCacheFactory();
 
@@ -259,7 +262,7 @@ class Featurit
 
         $this->clientBuilder->addPlugin(
             new BaseUriPlugin(
-                $uriFactory->createUri("https://{$this->tenantIdentifier}.featurit.com/api/v1/{$this->apiKey}")
+                $uriFactory->createUri("{$this->getApiBaseUrl()}/{$this->apiKey}")
             )
         );
 
@@ -272,6 +275,30 @@ class Featurit
                 ]
             )
         );
+    }
+
+    /**
+     * Base URL of the API, without the API key.
+     * Uses the configured API URL (e.g. a relay proxy) when there is one,
+     * otherwise the FeaturIT tenant URL.
+     */
+    private function getApiBaseUrl(): string
+    {
+        return $this->apiUrl ?? "https://{$this->tenantIdentifier}.featurit.com/api/v1";
+    }
+
+    /**
+     * Trims whitespace and trailing slashes. An empty value means "not configured".
+     */
+    public static function normalizeApiUrl(?string $apiUrl): ?string
+    {
+        if (is_null($apiUrl)) {
+            return null;
+        }
+
+        $apiUrl = rtrim(trim($apiUrl), '/');
+
+        return $apiUrl === '' ? null : $apiUrl;
     }
 
     /**

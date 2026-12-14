@@ -15,6 +15,7 @@ class FeaturitBuilder
 
     private string $tenantIdentifier;
     private string $apiKey;
+    private ?string $apiUrl = null;
     private bool $isAnalyticsModuleEnabled = false;
     private bool $isTrackingModuleEnabled = false;
     private int $cacheTtlMinutes = self::DEFAULT_CACHE_TTL_MINUTES;
@@ -35,6 +36,18 @@ class FeaturitBuilder
     public function setApiKey(string $apiKey): FeaturitBuilder
     {
         $this->apiKey = $apiKey;
+
+        return $this;
+    }
+
+    /**
+     * Optional. Base URL of the API the SDK talks to, including the API version path
+     * (e.g. a relay proxy: "https://relay.example.com/api/v1"). The API key is appended by the SDK.
+     * When omitted or empty, the default FeaturIT URL for the tenant is used.
+     */
+    public function setApiUrl(?string $apiUrl): FeaturitBuilder
+    {
+        $this->apiUrl = Featurit::normalizeApiUrl($apiUrl);
 
         return $this;
     }
@@ -127,6 +140,7 @@ class FeaturitBuilder
             $this->isAnalyticsModuleEnabled,
             $this->sendAnalyticsIntervalMinutes,
             $this->isTrackingModuleEnabled,
+            $this->apiUrl,
         );
     }
 }

@@ -152,6 +152,24 @@ FeaturitUserContext, if for some reason you want to send the data immediately, y
 $featurit->flush();
 ```
 
+### Custom API URL (Relay Proxy)
+
+By default the SDK talks to `https://my-tenant-subdomain.featurit.com/api/v1`.
+If you run a relay proxy (or any service exposing the same API), you can point the SDK to it.
+The URL must include the API version path; the SDK appends the environment key and the endpoint.
+
+```
+$featurit = (new \Featurit\Client\FeaturitBuilder())
+    ->setTenantIdentifier('my-tenant-subdomain')
+    ->setApiKey('my-environment-key')
+    ->setApiUrl('https://relay.example.com/api/v1')
+    ->build();
+
+// Requests go to https://relay.example.com/api/v1/my-environment-key/feature-flags
+```
+
+If the API URL is not set, or is an empty string, the default FeaturIT URL is used.
+
 ### Authors
 
 FeaturIT
