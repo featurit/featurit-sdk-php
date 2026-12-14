@@ -289,6 +289,9 @@ class Featurit
 
     /**
      * Trims whitespace and trailing slashes. An empty value means "not configured".
+     *
+     * @throws \InvalidArgumentException when the value is not an absolute http(s) URL with a host,
+     * so a misconfigured URL fails when the client is built instead of looking like an outage.
      */
     public static function normalizeApiUrl(?string $apiUrl): ?string
     {
@@ -298,7 +301,22 @@ class Featurit
 
         $apiUrl = rtrim(trim($apiUrl), '/');
 
-        return $apiUrl === '' ? null : $apiUrl;
+        if ($apiUrl === '') {
+            return null;
+        }
+
+        $parts = parse_url($apiUrl);
+        $isValid = $parts !== false
+            && in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+            && ($parts['host'] ?? '') !== '';
+
+        if (!$isValid) {
+            throw new \InvalidArgumentException(
+                'The API URL must be an absolute http or https URL, e.g. "https://relay.example.com/api/v1".'
+            );
+        }
+
+        return $apiUrl;
     }
 
     /**

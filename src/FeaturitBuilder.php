@@ -44,6 +44,8 @@ class FeaturitBuilder
      * Optional. Base URL of the API the SDK talks to, including the API version path
      * (e.g. a relay proxy: "https://relay.example.com/api/v1"). The API key is appended by the SDK.
      * When omitted or empty, the default FeaturIT URL for the tenant is used.
+     *
+     * @throws \InvalidArgumentException when the value is not an absolute http(s) URL with a host.
      */
     public function setApiUrl(?string $apiUrl): FeaturitBuilder
     {

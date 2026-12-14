@@ -102,6 +102,34 @@ class ApiUrlTest extends TestCase
         );
     }
 
+    /**
+     * @dataProvider invalidApiUrls
+     */
+    public function test_invalid_api_url_is_rejected_by_the_builder(string $apiUrl): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        (new FeaturitBuilder())->setApiUrl($apiUrl);
+    }
+
+    /**
+     * @dataProvider invalidApiUrls
+     */
+    public function test_invalid_api_url_is_rejected_by_the_constructor(string $apiUrl): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        new Featurit(self::TENANT_IDENTIFIER, self::API_KEY, apiUrl: $apiUrl);
+    }
+
+    public static function invalidApiUrls(): array
+    {
+        return [
+            'no scheme' => ['relay.example.com/api/v1'],
+            'missing host' => ['https:///api/v1'],
+        ];
+    }
+
     private function assertRequestedUrl(?string $apiUrl, string $expectedUrl): void
     {
         [$featurit, $client] = $this->buildFeaturit($apiUrl);

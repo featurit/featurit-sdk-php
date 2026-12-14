@@ -169,6 +169,9 @@ $featurit = (new \Featurit\Client\FeaturitBuilder())
 ```
 
 If the API URL is not set, or is an empty string, the default FeaturIT URL is used.
+The tenant identifier is still required with a custom API URL: it is the fallback when the API URL is empty.
+
+The API URL must be an absolute `http` or `https` URL with a host; otherwise `setApiUrl()` throws an `InvalidArgumentException`.
 
 ### Authors
 
